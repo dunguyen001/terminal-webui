@@ -61,3 +61,14 @@ The client is configured to call the server at `http://localhost:3001` (override
 
 - Resize support is basic (auto-fit on window resize). Hook `POST /api/sessions/:id/resize` from the client if you need exact pty sizing.
 - Sessions are in-memory and end when the server exits. Add persistence if needed.
+
+### Optional: Directory Picker (server-side)
+
+To enable the Working directory picker UI (browses server directories only), start the server with:
+
+```bash
+ALLOW_FS_BROWSE=1 FS_BASE_DIR="$(pwd)" pnpm -C server dev
+```
+
+- `ALLOW_FS_BROWSE=1`: turn on limited server-side browsing API.
+- `FS_BASE_DIR`: root directory the browser can see (defaults to server `cwd`).

@@ -27,3 +27,13 @@ export function wsUrlForSession(id) {
   return `${base}/ws/sessions/${id}`;
 }
 
+export async function listDirs(dirPath) {
+  const url = new URL(`${API_BASE}/api/fs`);
+  if (dirPath) url.searchParams.set('path', dirPath);
+  const res = await fetch(url);
+  if (!res.ok) {
+    const msg = res.status === 403 ? 'Directory picker disabled on server' : 'Failed to list directories';
+    throw new Error(msg);
+  }
+  return res.json();
+}

@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { Button, Dialog, Flex, Separator } from '@radix-ui/themes'
+import { Button, Dialog, Flex, Separator, IconButton } from '@radix-ui/themes'
+import { FolderOpenIcon } from '@radix-ui/react-icons'
+import DirectoryPicker from './DirectoryPicker'
 
 const unixDefault = '/bin/bash'
 const winDefault = 'powershell.exe'
@@ -8,6 +10,7 @@ export default function NewSessionDialog({ open, onOpenChange, onCreate, creatin
   const [name, setName] = useState('')
   const [shell, setShell] = useState(typeof navigator !== 'undefined' && navigator.userAgent.includes('Windows') ? winDefault : unixDefault)
   const [cwd, setCwd] = useState('')
+  const [browseOpen, setBrowseOpen] = useState(false)
   const [cols, setCols] = useState('80')
   const [rows, setRows] = useState('24')
 
@@ -43,7 +46,13 @@ export default function NewSessionDialog({ open, onOpenChange, onCreate, creatin
             </label>
             <label>
               <div className="text-sm text-slate-400 mb-1">Working directory</div>
-              <input className="w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-slate-200 outline-none focus:ring-2 focus:ring-blue-600/50" placeholder="Optional, server-side path" value={cwd} onChange={(e) => setCwd(e.target.value)} />
+              <div className="flex items-center gap-2">
+                <input className="flex-1 rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-slate-200 outline-none focus:ring-2 focus:ring-blue-600/50" placeholder="Optional, server-side path" value={cwd} onChange={(e) => setCwd(e.target.value)} />
+                <IconButton variant="soft" onClick={() => setBrowseOpen(true)} title="Browse server directories" aria-label="Browse">
+                  <FolderOpenIcon />
+                </IconButton>
+              </div>
+              <div className="text-xs text-slate-500 mt-1">Requires server to allow browsing</div>
             </label>
             <Flex gap="3">
               <label className="flex-1">
@@ -64,6 +73,7 @@ export default function NewSessionDialog({ open, onOpenChange, onCreate, creatin
           </Flex>
         </form>
       </Dialog.Content>
+      <DirectoryPicker open={browseOpen} onOpenChange={setBrowseOpen} onSelect={(p) => setCwd(p)} />
     </Dialog.Root>
   )
 }

@@ -6,6 +6,8 @@ import { WebSocketServer } from 'ws';
 import os from 'os';
 import pty from 'node-pty';
 import { v4 as uuidv4 } from 'uuid';
+import fs from 'fs/promises';
+import path from 'path';
 
 const PORT = process.env.PORT || 3001;
 const app = express();
@@ -140,5 +142,37 @@ server.listen(PORT, () => {
   console.log(`Server listening on http://localhost:${PORT}`);
   console.log('Endpoints: GET/POST /api/sessions, DELETE /api/sessions/:id, WS /ws/sessions/:id');
   console.log(`Default shell: ${getDefaultShell()} (${os.platform()})`);
+});
+// Optional, secure file-system browsing for selecting server-side directories
+const FS_BROWSE_ENABLED = process.env.ALLOW_FS_BROWSE === '1';
+const FS_BASE_DIR = path.resolve(process.env.FS_BASE_DIR || process.cwd());
+
+function isWithinBase(p) {
+  const rel = path.relative(FS_BASE_DIR, p);
+  return rel && !rel.startsWith('..') && !path.isAbsolute(rel);
+}
+
+app.get('/api/fs', async (req, res) => {
+  if (!FS_BROWSE_ENABLED) return res.status(403).json({ error: 'FS browsing disabled' });
+  try {
+    const q = (req.query.path || '').toString();
+    let target = q ? path.resolve(q) : FS_BASE_DIR;
+    if (!isWithinBase(target)) target = FS_BASE_DIR;
+
+    const dirents = await fs.readdir(target, { withFileTypes: true });
+    const dirs = dirents.filter(d => d.isDirectory()).map(d => ({
+      name: d.name,
+      path: path.join(target, d.name),
+      type: 'dir',
+    })).sort((a, b) => a.name.localeCompare(b.name));
+
+    let parent = null;
+    const parentPath = path.dirname(target);
+    if (isWithinBase(parentPath)) parent = parentPath;
+
+    res.json({ base: FS_BASE_DIR, path: target, parent, entries: dirs });
+  } catch (e) {
+    res.status(500).json({ error: e?.message || 'Failed to list directories' });
+  }
 });
 

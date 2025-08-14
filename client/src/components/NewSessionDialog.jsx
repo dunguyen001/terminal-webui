@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Button, Dialog, Flex, Separator, IconButton } from '@radix-ui/themes'
-import { FolderOpenIcon } from '@radix-ui/react-icons'
+import { FolderIcon } from '@radix-ui/react-icons'
 import DirectoryPicker from './DirectoryPicker'
 
 const unixDefault = '/bin/bash'
@@ -49,7 +49,7 @@ export default function NewSessionDialog({ open, onOpenChange, onCreate, creatin
               <div className="flex items-center gap-2">
                 <input className="flex-1 rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-slate-200 outline-none focus:ring-2 focus:ring-blue-600/50" placeholder="Optional, server-side path" value={cwd} onChange={(e) => setCwd(e.target.value)} />
                 <IconButton variant="soft" onClick={() => setBrowseOpen(true)} title="Browse server directories" aria-label="Browse">
-                  <FolderOpenIcon />
+                  <FolderIcon />
                 </IconButton>
               </div>
               <div className="text-xs text-slate-500 mt-1">Requires server to allow browsing</div>

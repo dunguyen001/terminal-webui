@@ -3,19 +3,21 @@ import { Terminal } from 'xterm'
 import { FitAddon } from 'xterm-addon-fit'
 import 'xterm/css/xterm.css'
 import { wsUrlForSession } from '../api'
+import { useTheme } from '../theme/ThemeProvider'
 
 export default function TerminalView({ sessionId }) {
   const containerRef = useRef(null)
   const termRef = useRef(null)
   const fitRef = useRef(null)
   const wsRef = useRef(null)
+  const { appearance } = useTheme()
 
   useEffect(() => {
     const term = new Terminal({
       convertEol: true,
       cursorBlink: true,
       fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
-      theme: { background: '#0f111a', foreground: '#d6deeb' },
+      theme: appearance === 'dark' ? { background: '#0f111a', foreground: '#d6deeb' } : { background: '#ffffff', foreground: '#1f2937' },
     })
     const fit = new FitAddon()
     term.loadAddon(fit)
@@ -59,7 +61,7 @@ export default function TerminalView({ sessionId }) {
       try { ws.close() } catch {}
       try { term.dispose() } catch {}
     }
-  }, [sessionId])
+  }, [sessionId, appearance])
 
   return <div className="h-full p-3" ref={containerRef} />
 }

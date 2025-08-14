@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react'
 import { createSession, deleteSession, listSessions } from './api'
 import TerminalView from './components/TerminalView'
 import { Theme, Button, IconButton, Heading, ScrollArea, Separator, Tabs } from '@radix-ui/themes'
-import { PlusIcon, Cross2Icon } from '@radix-ui/react-icons'
+import { PlusIcon, Cross2Icon, MoonIcon, SunIcon } from '@radix-ui/react-icons'
 import { useToast } from './components/ToastProvider'
 import NewSessionDialog from './components/NewSessionDialog'
+import { useTheme } from './theme/ThemeProvider'
 
 export default function App() {
   const [sessions, setSessions] = useState([])
@@ -13,6 +14,7 @@ export default function App() {
   const [creating, setCreating] = useState(false)
   const [openNew, setOpenNew] = useState(false)
   const toast = useToast()
+  const { appearance, toggle } = useTheme()
 
   async function refresh() {
     setLoading(true)
@@ -59,11 +61,14 @@ export default function App() {
   const current = sessions.find(s => s.id === currentId)
 
   return (
-    <Theme appearance="dark" accentColor="blue" grayColor="slate">
+    <Theme appearance={appearance} accentColor="blue" grayColor="slate">
       <div className="h-full grid" style={{ gridTemplateColumns: '280px 1fr' }}>
         <aside className="border-r border-slate-800 h-full">
           <div className="p-3 flex items-center gap-2">
             <Heading size="3" className="flex-1">Sessions</Heading>
+            <IconButton variant="soft" onClick={toggle} title="Toggle theme" aria-label="Toggle theme">
+              {appearance === 'dark' ? <SunIcon /> : <MoonIcon />}
+            </IconButton>
             <Button disabled={creating} onClick={() => setOpenNew(true)} variant="soft" className="shrink-0">
               <PlusIcon /> New
             </Button>

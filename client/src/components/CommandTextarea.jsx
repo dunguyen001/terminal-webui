@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { sessionUIStore } from '../store/sessionUiStore'
 import { terminalRegistry } from '../store/terminalRegistry'
+import { sendEnter, sendInput } from '../store/terminalActions'
 
 export default function CommandTextarea({ sessionId, onToast }) {
   const [, force] = useState(0) // simple store re-render trigger
@@ -32,11 +33,23 @@ export default function CommandTextarea({ sessionId, onToast }) {
   }
 
   const handleExecute = () => {
-    const cmd = sessionUIStore.get(sessionId).textareaValue.trim()
-    if (!cmd) return onToast('Chưa có lệnh.')
+    const state = sessionUIStore.get(sessionId)
+    const raw = state.textareaValue
+    if (!raw || raw.trim() === '') return onToast('Chưa có lệnh.')
     if (!terminalRegistry.isConnected(sessionId)) return onToast('Session chưa kết nối.')
-    const ok = terminalRegistry.send(sessionId, cmd + '\r')
-    onToast(ok ? 'Đã gửi lệnh.' : 'Gửi lệnh thất bại.')
+
+    // Echo visually into terminal like manual typing
+    try { 
+      terminalRegistry.getTerminal(sessionId)?.write(raw + "\r\n") // simulate Enter
+
+      console.log(`Echoed command to terminal: ${raw}`)
+    } catch {}
+
+    // Simulate user input sent to backend and optional Enter
+    sendInput(sessionId, raw)
+    if (state.appendNewline) sendEnter(sessionId)
+
+    onToast('Đã gửi lệnh.')
   }
 
   const handleKeyDown = (e) => {
@@ -113,6 +126,17 @@ export default function CommandTextarea({ sessionId, onToast }) {
             }}
           />{' '}
           Enter = Execute
+        </label>
+        <label style={{ marginLeft: 12, fontSize: 12 }} title="Nếu tắt, Execute sẽ chỉ gõ vào terminal mà không gửi Enter">
+          <input
+            type="checkbox"
+            checked={s.appendNewline}
+            onChange={(e) => {
+              sessionUIStore.set(sessionId, { appendNewline: e.target.checked })
+              force((x) => x + 1)
+            }}
+          />{' '}
+          Append Enter
         </label>
       </div>
     </div>

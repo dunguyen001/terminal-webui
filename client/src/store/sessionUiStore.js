@@ -2,8 +2,8 @@
 
 export class SessionUIStore {
   constructor() {
-    this.map = new Map() // sessionId -> { textareaValue, enterToExecute }
-    this.defaultState = { textareaValue: '', enterToExecute: false }
+    this.map = new Map() // sessionId -> { textareaValue, enterToExecute, appendNewline }
+    this.defaultState = { textareaValue: '', enterToExecute: false, appendNewline: true }
   }
 
   get(sessionId) {
@@ -18,4 +18,3 @@ export class SessionUIStore {
 }
 
 export const sessionUIStore = new SessionUIStore()
-

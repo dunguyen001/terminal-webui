@@ -149,8 +149,20 @@ export default function App() {
                   />
                 </div>
               </div>
-              <div className="flex-1">
-                {current && <TerminalView sessionId={current.id} initialCwd={sessionCwds[current.id]} />}
+              <div className="flex-1 px-3 pb-3">
+                {current && (
+                  <div className="grid grid-cols-10 gap-3 h-full">
+                    <div className="col-span-6 h-full min-h-0">
+                      <TerminalView sessionId={current.id} initialCwd={sessionCwds[current.id]} />
+                    </div>
+                    <div className="col-span-4 h-full min-h-0">
+                      <CommandTextarea
+                        sessionId={current.id}
+                        onToast={(m) => toast.show({ description: m })}
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           ) : (
@@ -158,12 +170,6 @@ export default function App() {
           )}
         </main>
       </div>
-      {currentId && (
-        <CommandTextarea
-          sessionId={currentId}
-          onToast={(m) => toast.show({ description: m })}
-        />
-      )}
       <NewSessionDialog open={openNew} onOpenChange={setOpenNew} onCreate={onCreate} creating={creating} />
     </Theme>
   )

@@ -60,7 +60,7 @@ export default function CommandTextarea({ sessionId, onToast }) {
   const isConnected = terminalRegistry.isConnected(sessionId)
 
   return (
-    <div className="fixed right-4 bottom-4 z-50 w-[420px] rounded-lg border p-2.5 shadow-xl bg-white border-slate-200 dark:bg-slate-900 dark:border-slate-800">
+    <div className="h-full rounded-lg border p-2.5 shadow-sm bg-white border-slate-200 dark:bg-slate-900 dark:border-slate-800 flex flex-col">
       <div className="mb-1.5 text-xs text-slate-600 dark:text-slate-300">
         Command (session: <b>{sessionId}</b>)
       </div>
@@ -70,7 +70,7 @@ export default function CommandTextarea({ sessionId, onToast }) {
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={handleKeyDown}
         placeholder="Nhập lệnh CLI ở đây…"
-        className="w-full min-h-[90px] resize-y bg-transparent text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-md p-2 font-mono text-[13px] leading-tight placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
+        className="w-full min-h-[90px] resize-y bg-transparent text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-md p-2 font-mono text-[13px] leading-tight placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 flex-1"
       />
       <div className="flex items-center gap-2 mt-2">
         <button

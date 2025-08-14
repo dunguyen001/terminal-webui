@@ -1,12 +1,14 @@
 import React from 'react'
 import { CLI_PRESETS } from '../presets'
-import { sessionUIStore } from '../store/sessionUiStore'
+import { useSessionUIStore } from '../store/sessionUiStore'
 
 export default function PresetList({ activeSessionId, isSessionConnected, onToast }) {
+  const setPatch = useSessionUIStore((s) => s.setPatch)
+
   const handleInsert = (cmd) => {
     if (!activeSessionId) return onToast('Chưa chọn session.')
     if (!isSessionConnected) return onToast('Session chưa kết nối.')
-    sessionUIStore.set(activeSessionId, { textareaValue: cmd })
+    setPatch(activeSessionId, { textareaValue: cmd })
     onToast('Đã chèn lệnh vào Command Textarea.')
   }
 
@@ -26,4 +28,3 @@ export default function PresetList({ activeSessionId, isSessionConnected, onToas
     </div>
   )
 }
-

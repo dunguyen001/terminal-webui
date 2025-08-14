@@ -1,20 +1,12 @@
-// Simple per-session UI store for command textarea and options
+// Per-session UI store with Zustand
+import { create } from 'zustand'
 
-export class SessionUIStore {
-  constructor() {
-    this.map = new Map() // sessionId -> { textareaValue, enterToExecute, appendNewline }
-    this.defaultState = { textareaValue: '', enterToExecute: false, appendNewline: true }
-  }
+export const defaultSessionUI = { textareaValue: '', enterToExecute: false, appendNewline: true }
 
-  get(sessionId) {
-    if (!this.map.has(sessionId)) this.map.set(sessionId, { ...this.defaultState })
-    return this.map.get(sessionId)
-  }
-
-  set(sessionId, patch) {
-    const cur = this.get(sessionId)
-    this.map.set(sessionId, { ...cur, ...patch })
-  }
-}
-
-export const sessionUIStore = new SessionUIStore()
+export const useSessionUIStore = create((set, get) => ({
+  map: {}, // sessionId -> SessionUIState
+  setPatch(sessionId, patch) {
+    const cur = get().map[sessionId] || defaultSessionUI
+    set({ map: { ...get().map, [sessionId]: { ...cur, ...patch } } })
+  },
+}))

@@ -39,5 +39,5 @@ export default function TerminalView({ sessionId, initialCwd }) {
     }
   }, [sessionId, appearance])
 
-  return <div className="h-full p-3" ref={containerRef} />
+  return <div className="h-full p-3 bg-gray-100 dark:bg-gray-800" ref={containerRef} />
 }

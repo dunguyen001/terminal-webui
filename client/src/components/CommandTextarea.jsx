@@ -1,17 +1,15 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { sessionUIStore } from '../store/sessionUiStore'
+import React, { useEffect, useRef } from 'react'
+import { useSessionUIStore, defaultSessionUI } from '../store/sessionUiStore'
 import { terminalRegistry } from '../store/terminalRegistry'
 import { sendEnter, sendInput } from '../store/terminalActions'
 
 export default function CommandTextarea({ sessionId, onToast }) {
-  const [, force] = useState(0) // simple store re-render trigger
   const textareaRef = useRef(null)
+  const s = useSessionUIStore((st) => st.map[sessionId] || defaultSessionUI)
+  const setPatch = useSessionUIStore((st) => st.setPatch)
 
   // Refresh store snapshot when sessionId changes
-  useEffect(() => {
-    // force a re-render to pull store state of new session
-    force((x) => x + 1)
-  }, [sessionId])
+  useEffect(() => {}, [sessionId])
 
   // Global keybinding: Ctrl/Cmd+K to focus
   useEffect(() => {
@@ -25,16 +23,12 @@ export default function CommandTextarea({ sessionId, onToast }) {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
-  const state = sessionUIStore.get(sessionId)
-
   const setValue = (v) => {
-    sessionUIStore.set(sessionId, { textareaValue: v })
-    force((x) => x + 1)
+    setPatch(sessionId, { textareaValue: v })
   }
 
   const handleExecute = () => {
-    const state = sessionUIStore.get(sessionId)
-    const raw = state.textareaValue
+    const raw = (useSessionUIStore.getState().map[sessionId] || defaultSessionUI).textareaValue
     if (!raw || raw.trim() === '') return onToast('Chưa có lệnh.')
     if (!terminalRegistry.isConnected(sessionId)) return onToast('Session chưa kết nối.')
 
@@ -43,20 +37,19 @@ export default function CommandTextarea({ sessionId, onToast }) {
 
     // Simulate user input sent to backend and optional Enter
     sendInput(sessionId, raw)
-    if (state.appendNewline) sendEnter(sessionId)
+    const shouldEnter = (useSessionUIStore.getState().map[sessionId] || defaultSessionUI).appendNewline
+    if (shouldEnter) sendEnter(sessionId)
 
     onToast('Đã gửi lệnh.')
   }
 
   const handleKeyDown = (e) => {
-    const s = sessionUIStore.get(sessionId)
-    if (s.enterToExecute && e.key === 'Enter' && !e.shiftKey) {
+    const st = useSessionUIStore.getState().map[sessionId] || defaultSessionUI
+    if (st.enterToExecute && e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault()
       handleExecute()
     }
   }
-
-  const s = state
   const isConnected = terminalRegistry.isConnected(sessionId)
 
   return (
@@ -87,28 +80,14 @@ export default function CommandTextarea({ sessionId, onToast }) {
           Clear
         </button>
         <label className="ml-auto text-xs text-slate-600 dark:text-slate-300 inline-flex items-center gap-1 select-none">
-          <input
-            type="checkbox"
-            checked={s.enterToExecute}
-            onChange={(e) => {
-              sessionUIStore.set(sessionId, { enterToExecute: e.target.checked })
-              force((x) => x + 1)
-            }}
-          />
+          <input type="checkbox" checked={s.enterToExecute} onChange={(e) => setPatch(sessionId, { enterToExecute: e.target.checked })} />
           <span>Enter = Execute</span>
         </label>
         <label
           className="ml-3 text-xs text-slate-600 dark:text-slate-300 inline-flex items-center gap-1 select-none"
           title="Nếu tắt, Execute sẽ chỉ gõ vào terminal mà không gửi Enter"
         >
-          <input
-            type="checkbox"
-            checked={s.appendNewline}
-            onChange={(e) => {
-              sessionUIStore.set(sessionId, { appendNewline: e.target.checked })
-              force((x) => x + 1)
-            }}
-          />
+          <input type="checkbox" checked={s.appendNewline} onChange={(e) => setPatch(sessionId, { appendNewline: e.target.checked })} />
           <span>Append Enter</span>
         </label>
       </div>

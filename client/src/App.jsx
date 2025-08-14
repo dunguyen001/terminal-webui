@@ -151,7 +151,7 @@ export default function App() {
               </div>
               <div className="flex-1 px-3 pb-3">
                 {current && (
-                  <div className="grid grid-cols-10 gap-3 h-full">
+                  <div className="grid grid-cols-10 gap-3 h-[520px]">
                     <div className="col-span-6 h-full min-h-0">
                       <TerminalView sessionId={current.id} initialCwd={sessionCwds[current.id]} />
                     </div>

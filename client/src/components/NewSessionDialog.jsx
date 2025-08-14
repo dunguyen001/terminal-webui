@@ -38,31 +38,56 @@ export default function NewSessionDialog({ open, onOpenChange, onCreate, creatin
         <form onSubmit={submit}>
           <Flex direction="column" gap="3">
             <label>
-              <div className="text-sm text-slate-400 mb-1">Name</div>
-              <input className="w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-slate-200 outline-none focus:ring-2 focus:ring-blue-600/50" placeholder="Optional name" value={name} onChange={(e) => setName(e.target.value)} />
+              <div className="text-sm mb-1 text-slate-600 dark:text-slate-300">Name</div>
+              <input
+                className="w-full rounded-md border px-3 py-2 outline-none bg-white text-slate-900 border-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder:text-slate-500"
+                placeholder="Optional name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
             </label>
             <label>
-              <div className="text-sm text-slate-400 mb-1">Shell</div>
-              <input className="w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-slate-200 outline-none focus:ring-2 focus:ring-blue-600/50" placeholder="e.g. /bin/zsh or powershell.exe" value={shell} onChange={(e) => setShell(e.target.value)} />
+              <div className="text-sm mb-1 text-slate-600 dark:text-slate-300">Shell</div>
+              <input
+                className="w-full rounded-md border px-3 py-2 outline-none bg-white text-slate-900 border-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder:text-slate-500"
+                placeholder="e.g. /bin/zsh or powershell.exe"
+                value={shell}
+                onChange={(e) => setShell(e.target.value)}
+              />
             </label>
             <label>
-              <div className="text-sm text-slate-400 mb-1">Working directory</div>
+              <div className="text-sm mb-1 text-slate-600 dark:text-slate-300">Working directory</div>
               <div className="flex items-center gap-2">
-                <input className="flex-1 rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-slate-200 outline-none focus:ring-2 focus:ring-blue-600/50" placeholder="Absolute path on this device (or use button)" value={cwd} onChange={(e) => setCwd(e.target.value)} />
+                <input
+                  className="flex-1 rounded-md border px-3 py-2 outline-none bg-white text-slate-900 border-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700 dark:placeholder:text-slate-500"
+                  placeholder="Absolute path on this device (or use button)"
+                  value={cwd}
+                  onChange={(e) => setCwd(e.target.value)}
+                />
                 <IconButton type='button' variant="soft" onClick={openServerBrowser} title="Select folder" aria-label="Select folder">
                   <MagnifyingGlassIcon />
                 </IconButton>
               </div>
-              <div className="text-xs text-slate-500 mt-1">Click the folder to browse the full device (server-side) and select an absolute path.</div>
+              <div className="text-xs mt-1 text-slate-500 dark:text-slate-400">Click the folder to browse the full device (server-side) and select an absolute path.</div>
             </label>
             <Flex gap="3">
               <label className="flex-1">
-                <div className="text-sm text-slate-400 mb-1">Cols</div>
-                <input className="w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-slate-200 outline-none focus:ring-2 focus:ring-blue-600/50" inputMode="numeric" value={cols} onChange={(e) => setCols(e.target.value)} />
+                <div className="text-sm mb-1 text-slate-600 dark:text-slate-300">Cols</div>
+                <input
+                  className="w-full rounded-md border px-3 py-2 outline-none bg-white text-slate-900 border-slate-300 focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700"
+                  inputMode="numeric"
+                  value={cols}
+                  onChange={(e) => setCols(e.target.value)}
+                />
               </label>
               <label className="flex-1">
-                <div className="text-sm text-slate-400 mb-1">Rows</div>
-                <input className="w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-slate-200 outline-none focus:ring-2 focus:ring-blue-600/50" inputMode="numeric" value={rows} onChange={(e) => setRows(e.target.value)} />
+                <div className="text-sm mb-1 text-slate-600 dark:text-slate-300">Rows</div>
+                <input
+                  className="w-full rounded-md border px-3 py-2 outline-none bg-white text-slate-900 border-slate-300 focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700"
+                  inputMode="numeric"
+                  value={rows}
+                  onChange={(e) => setRows(e.target.value)}
+                />
               </label>
             </Flex>
           </Flex>

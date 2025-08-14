@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { createSession, deleteSession, listSessions } from '../api';
+import { terminalRegistry } from './terminalRegistry';
 
 export const useSessionStore = create((set, get) => ({
   sessions: [],
@@ -48,6 +49,7 @@ export const useSessionStore = create((set, get) => ({
     try {
       await deleteSession(id);
       await get().refreshSessions(); // Refresh to ensure correct state after deletion
+      try { terminalRegistry.disposeSession(id) } catch {}
       set((state) => {
         const newSessionCwds = { ...state.sessionCwds };
         delete newSessionCwds[id];

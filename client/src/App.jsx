@@ -6,6 +6,7 @@ import { PlusIcon, Cross2Icon, MoonIcon, SunIcon } from '@radix-ui/react-icons'
 import { useToast } from './components/ToastProvider'
 import NewSessionDialog from './components/NewSessionDialog'
 import { useTheme } from './theme/ThemeProvider'
+import { terminalRegistry } from './store/terminalRegistry'
 
 export default function App() {
   const [sessions, setSessions] = useState([])
@@ -22,6 +23,8 @@ export default function App() {
     try {
       const data = await listSessions()
       setSessions(data)
+      // Prune any terminals for sessions that no longer exist server-side
+      try { terminalRegistry.prune(data.map(s => s.id)) } catch {}
       if (data.length && !currentId) setCurrentId(data[0].id)
       if (!data.find(s => s.id === currentId)) setCurrentId(data[0]?.id || null)
     } catch (e) {
@@ -32,6 +35,19 @@ export default function App() {
   }
 
   useEffect(() => { refresh() }, [])
+
+  // Dispose all terminals on app unmount to avoid leaks
+  useEffect(() => {
+    return () => {
+      terminalRegistry.disposeAll()
+    }
+  }, [])
+
+  // Keep terminal themes in sync with app appearance
+  useEffect(() => {
+    terminalRegistry.setAppearance(appearance)
+    return () => {}
+  }, [appearance])
 
   async function onCreate(payload) {
     setCreating(true)
@@ -56,6 +72,8 @@ export default function App() {
       await deleteSession(id)
       await refresh()
       if (id === currentId) setCurrentId(null)
+      // Dispose the terminal/ws for this session to avoid leaks
+      terminalRegistry.disposeSession(id)
       toast.show({ title: 'Session closed' })
     } catch (e) {
       toast.show({ title: 'Delete failed', description: e.message })

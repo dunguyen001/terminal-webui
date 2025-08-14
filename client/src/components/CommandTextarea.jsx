@@ -39,11 +39,7 @@ export default function CommandTextarea({ sessionId, onToast }) {
     if (!terminalRegistry.isConnected(sessionId)) return onToast('Session chưa kết nối.')
 
     // Echo visually into terminal like manual typing
-    try { 
-      terminalRegistry.getTerminal(sessionId)?.write(raw + "\r\n") // simulate Enter
-
-      console.log(`Echoed command to terminal: ${raw}`)
-    } catch {}
+    try { terminalRegistry.getTerminal(sessionId)?.write(raw) } catch {}
 
     // Simulate user input sent to backend and optional Enter
     sendInput(sessionId, raw)
@@ -64,21 +60,8 @@ export default function CommandTextarea({ sessionId, onToast }) {
   const isConnected = terminalRegistry.isConnected(sessionId)
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        right: 16,
-        bottom: 16,
-        zIndex: 50,
-        width: 420,
-        background: '#0f1116',
-        border: '1px solid #2b2f3a',
-        borderRadius: 10,
-        padding: 10,
-        boxShadow: '0 8px 24px rgba(0,0,0,.4)',
-      }}
-    >
-      <div style={{ marginBottom: 6, fontSize: 12, opacity: 0.8 }}>
+    <div className="fixed right-4 bottom-4 z-50 w-[420px] rounded-lg border p-2.5 shadow-xl bg-white border-slate-200 dark:bg-slate-900 dark:border-slate-800">
+      <div className="mb-1.5 text-xs text-slate-600 dark:text-slate-300">
         Command (session: <b>{sessionId}</b>)
       </div>
       <textarea
@@ -87,36 +70,23 @@ export default function CommandTextarea({ sessionId, onToast }) {
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={handleKeyDown}
         placeholder="Nhập lệnh CLI ở đây…"
-        style={{
-          width: '100%',
-          minHeight: 90,
-          resize: 'vertical',
-          background: '#0b0d13',
-          color: '#eaeaf0',
-          border: '1px solid #272a34',
-          borderRadius: 8,
-          padding: 8,
-          fontFamily:
-            'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-          fontSize: 13,
-          lineHeight: '1.35',
-        }}
+        className="w-full min-h-[90px] resize-y bg-transparent text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-md p-2 font-mono text-[13px] leading-tight placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
       />
-      <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+      <div className="flex items-center gap-2 mt-2">
         <button
           onClick={handleExecute}
           disabled={!isConnected}
-          style={{ padding: '6px 12px', borderRadius: 8, border: '1px solid #2d6cdf' }}
+          className="px-3 py-1.5 rounded-md border text-sm border-blue-600 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-500/10 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Execute
         </button>
         <button
           onClick={() => setValue('')}
-          style={{ padding: '6px 12px', borderRadius: 8, border: '1px solid #333' }}
+          className="px-3 py-1.5 rounded-md border text-sm border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
         >
           Clear
         </button>
-        <label style={{ marginLeft: 'auto', fontSize: 12 }}>
+        <label className="ml-auto text-xs text-slate-600 dark:text-slate-300 inline-flex items-center gap-1 select-none">
           <input
             type="checkbox"
             checked={s.enterToExecute}
@@ -124,10 +94,13 @@ export default function CommandTextarea({ sessionId, onToast }) {
               sessionUIStore.set(sessionId, { enterToExecute: e.target.checked })
               force((x) => x + 1)
             }}
-          />{' '}
-          Enter = Execute
+          />
+          <span>Enter = Execute</span>
         </label>
-        <label style={{ marginLeft: 12, fontSize: 12 }} title="Nếu tắt, Execute sẽ chỉ gõ vào terminal mà không gửi Enter">
+        <label
+          className="ml-3 text-xs text-slate-600 dark:text-slate-300 inline-flex items-center gap-1 select-none"
+          title="Nếu tắt, Execute sẽ chỉ gõ vào terminal mà không gửi Enter"
+        >
           <input
             type="checkbox"
             checked={s.appendNewline}
@@ -135,8 +108,8 @@ export default function CommandTextarea({ sessionId, onToast }) {
               sessionUIStore.set(sessionId, { appendNewline: e.target.checked })
               force((x) => x + 1)
             }}
-          />{' '}
-          Append Enter
+          />
+          <span>Append Enter</span>
         </label>
       </div>
     </div>

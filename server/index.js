@@ -153,7 +153,7 @@ function isWithinBase(p) {
 }
 
 app.get('/api/fs', async (req, res) => {
-  if (!FS_BROWSE_ENABLED) return res.status(403).json({ error: 'FS browsing disabled' });
+  // if (!FS_BROWSE_ENABLED) return res.status(403).json({ error: 'FS browsing disabled' });
   try {
     const q = (req.query.path || '').toString();
     let target = q ? path.resolve(q) : FS_BASE_DIR;

@@ -5,7 +5,7 @@ import 'xterm/css/xterm.css'
 import { wsUrlForSession } from '../api'
 import { useTheme } from '../theme/ThemeProvider'
 
-export default function TerminalView({ sessionId }) {
+export default function TerminalView({ sessionId, initialCwd }) {
   const containerRef = useRef(null)
   const termRef = useRef(null)
   const fitRef = useRef(null)
@@ -35,6 +35,12 @@ export default function TerminalView({ sessionId }) {
     }
     ws.onopen = () => {
       term.focus()
+      // Best-effort: ensure we start in requested working directory
+      if (initialCwd && typeof initialCwd === 'string') {
+        const quoted = initialCwd.replace(/"/g, '\\"')
+        const cmd = `cd "${quoted}"\r\n`
+        try { ws.send(cmd) } catch {}
+      }
     }
     ws.onerror = () => {
       term.writeln('\r\n[connection error]')

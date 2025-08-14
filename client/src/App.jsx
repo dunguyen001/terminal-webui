@@ -13,6 +13,7 @@ export default function App() {
   const [currentId, setCurrentId] = useState(null)
   const [creating, setCreating] = useState(false)
   const [openNew, setOpenNew] = useState(false)
+  const [sessionCwds, setSessionCwds] = useState({})
   const toast = useToast()
   const { appearance, toggle } = useTheme()
 
@@ -39,6 +40,9 @@ export default function App() {
       await refresh()
       setCurrentId(s.id)
       setOpenNew(false)
+      if (payload?.cwd) {
+        setSessionCwds(prev => ({ ...prev, [s.id]: payload.cwd }))
+      }
       toast.show({ title: 'Session created', description: s.name })
     } catch (e) {
       toast.show({ title: 'Create failed', description: e.message })
@@ -119,7 +123,7 @@ export default function App() {
                 </Tabs.Root>
               </div>
               <div className="flex-1">
-                {current && <TerminalView sessionId={current.id} />}
+                {current && <TerminalView sessionId={current.id} initialCwd={sessionCwds[current.id]} />}
               </div>
             </div>
           ) : (

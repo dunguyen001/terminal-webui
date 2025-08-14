@@ -4,7 +4,7 @@ import cors from 'cors';
 import http from 'http';
 import { WebSocketServer } from 'ws';
 import os from 'os';
-import pty from 'node-pty';
+import pty from '@lydell/node-pty';
 import { v4 as uuidv4 } from 'uuid';
 import fs from 'fs/promises';
 import path from 'path';

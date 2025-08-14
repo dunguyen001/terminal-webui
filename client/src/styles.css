@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Keep full-height layout */
+html, body, #root { height: 100%; }
+
+@layer base {
+  body { @apply bg-[#0f111a] text-[#d6deeb]; }
+}

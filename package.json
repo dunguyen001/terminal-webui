@@ -1,0 +1,12 @@
+{
+  "name": "terminal-web-ui",
+  "private": true,
+  "packageManager": "pnpm@9",
+  "scripts": {
+    "dev": "pnpm -r --parallel run dev",
+    "build": "pnpm -r --if-present run build",
+    "preview": "pnpm -C client preview",
+    "start": "pnpm run dev"
+  }
+}
+

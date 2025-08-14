@@ -159,6 +159,32 @@ class TerminalRegistry {
     if (st) st.detach(container)
   }
 
+  // Helpers for UI integrations
+  getSessionTerminal(id) {
+    return this.map.get(id) || null
+  }
+
+  getTerminal(id) {
+    return this.getSessionTerminal(id)?.term || null
+  }
+
+  isConnected(id) {
+    const ws = this.getSessionTerminal(id)?.ws
+    return !!ws && ws.readyState === WebSocket.OPEN
+  }
+
+  send(id, data) {
+    const st = this.getSessionTerminal(id)
+    const ws = st?.ws
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      try {
+        ws.send(data)
+        return true
+      } catch {}
+    }
+    return false
+  }
+
   setAppearance(appearance) {
     const theme = this.themeForAppearance(appearance)
     for (const st of this.map.values()) {

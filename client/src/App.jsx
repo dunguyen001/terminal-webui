@@ -7,6 +7,8 @@ import { useToast } from './components/ToastProvider'
 import NewSessionDialog from './components/NewSessionDialog'
 import { useTheme } from './theme/ThemeProvider'
 import { terminalRegistry } from './store/terminalRegistry'
+import PresetList from './components/PresetList'
+import CommandTextarea from './components/CommandTextarea'
 
 export default function App() {
   const [sessions, setSessions] = useState([])
@@ -139,6 +141,13 @@ export default function App() {
                     ))}
                   </Tabs.List>
                 </Tabs.Root>
+                <div className="mt-3">
+                  <PresetList
+                    activeSessionId={currentId}
+                    isSessionConnected={currentId ? terminalRegistry.isConnected(currentId) : false}
+                    onToast={(m) => toast.show({ description: m })}
+                  />
+                </div>
               </div>
               <div className="flex-1">
                 {current && <TerminalView sessionId={current.id} initialCwd={sessionCwds[current.id]} />}
@@ -149,6 +158,12 @@ export default function App() {
           )}
         </main>
       </div>
+      {currentId && (
+        <CommandTextarea
+          sessionId={currentId}
+          onToast={(m) => toast.show({ description: m })}
+        />
+      )}
       <NewSessionDialog open={openNew} onOpenChange={setOpenNew} onCreate={onCreate} creating={creating} />
     </Theme>
   )

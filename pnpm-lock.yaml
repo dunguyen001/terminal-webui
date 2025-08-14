@@ -31,6 +31,9 @@ importers:
       xterm-addon-fit:
         specifier: ^0.8.0
         version: 0.8.0(xterm@5.3.0)
+      zustand:
+        specifier: ^4.5.2
+        version: 4.5.7(react@18.3.1)
     devDependencies:
       '@vitejs/plugin-react':
         specifier: ^4.3.1
@@ -3635,3 +3638,22 @@ packages:
     engines: {node: '>= 14.6'}
     hasBin: true
     dev: true
+
+  /zustand@4.5.7(react@18.3.1):
+    resolution: {integrity: sha512-CHOUy7mu3lbD6o6LJLfllpjkzhHXSBlX8B9+qPddUsIfeF5S/UZ5q0kmCsnRqT1UHFQZchNFDDzMbQsuesHWlw==}
+    engines: {node: '>=12.7.0'}
+    peerDependencies:
+      '@types/react': '>=16.8'
+      immer: '>=9.0.6'
+      react: '>=16.8'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      immer:
+        optional: true
+      react:
+        optional: true
+    dependencies:
+      react: 18.3.1
+      use-sync-external-store: 1.5.0(react@18.3.1)
+    dev: false

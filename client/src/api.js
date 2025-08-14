@@ -12,7 +12,14 @@ export async function createSession(payload = {}) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
-  if (!res.ok) throw new Error('Failed to create session');
+  if (!res.ok) {
+    try {
+      const err = await res.json();
+      throw new Error(err?.error || 'Failed to create session');
+    } catch {
+      throw new Error('Failed to create session');
+    }
+  }
   return res.json();
 }
 

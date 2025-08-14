@@ -45,7 +45,7 @@ export default function DirectoryPicker({ open, onOpenChange, onSelect }) {
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Content maxWidth="640px">
         <Dialog.Title>Select Directory</Dialog.Title>
-        <Dialog.Description size="2">Browsing server paths (restricted to base)</Dialog.Description>
+        <Dialog.Description size="2">Browsing this device's filesystem</Dialog.Description>
         <Separator my="3" size="4" className="opacity-30" />
         <Flex direction="column" gap="3">
           <Breadcrumbs />
@@ -85,4 +85,3 @@ export default function DirectoryPicker({ open, onOpenChange, onSelect }) {
     </Dialog.Root>
   )
 }
-

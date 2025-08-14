@@ -10,6 +10,7 @@ export default function TerminalView({ sessionId, initialCwd }) {
   const termRef = useRef(null)
   const fitRef = useRef(null)
   const wsRef = useRef(null)
+  const initCdSentRef = useRef(false)
   const { appearance } = useTheme()
 
   useEffect(() => {
@@ -27,19 +28,32 @@ export default function TerminalView({ sessionId, initialCwd }) {
     termRef.current = term
     fitRef.current = fit
 
+    initCdSentRef.current = false
     const ws = new WebSocket(wsUrlForSession(sessionId))
     ws.binaryType = 'arraybuffer'
     ws.onmessage = (ev) => {
       const data = typeof ev.data === 'string' ? ev.data : new TextDecoder().decode(ev.data)
       term.write(data)
-    }
-    ws.onopen = () => {
-      term.focus()
-      // Best-effort: ensure we start in requested working directory
-      if (initialCwd && typeof initialCwd === 'string') {
+      // After receiving first shell output, send initial cd once
+      if (!initCdSentRef.current && initialCwd && typeof initialCwd === 'string') {
         const quoted = initialCwd.replace(/"/g, '\\"')
         const cmd = `cd "${quoted}"\r\n`
         try { ws.send(cmd) } catch {}
+        initCdSentRef.current = true
+      }
+    }
+    ws.onopen = () => {
+      term.focus()
+      // Fallback: if we haven't sent it yet, try shortly after open
+      if (initialCwd && typeof initialCwd === 'string') {
+        setTimeout(() => {
+          if (!initCdSentRef.current && ws.readyState === WebSocket.OPEN) {
+            const quoted = initialCwd.replace(/"/g, '\\"')
+            const cmd = `cd "${quoted}"\r\n`
+            try { ws.send(cmd) } catch {}
+            initCdSentRef.current = true
+          }
+        }, 100)
       }
     }
     ws.onerror = () => {

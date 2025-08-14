@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { Button, Dialog, Flex, Separator, IconButton } from '@radix-ui/themes'
 import { MagnifyingGlassIcon } from '@radix-ui/react-icons'
 import DirectoryPicker from './DirectoryPicker'
@@ -13,34 +13,7 @@ export default function NewSessionDialog({ open, onOpenChange, onCreate, creatin
   const [browseOpen, setBrowseOpen] = useState(false)
   const [cols, setCols] = useState('80')
   const [rows, setRows] = useState('24')
-  const fileInputRef = useRef(null)
-
-  async function pickLocalFolder() {
-    try {
-      if (typeof window !== 'undefined' && 'showDirectoryPicker' in window) {
-        const handle = await window.showDirectoryPicker()
-        // Browsers do not expose absolute paths; best we can do is folder name
-        // This will work if the server cwd is relative to where it runs
-        setCwd((prev) => handle?.name || prev)
-        return
-      }
-    } catch (e) {
-      // Swallow cancellation errors
-    }
-    // Fallback: hidden <input type="file" webkitdirectory>
-    try { fileInputRef.current?.click() } catch {}
-  }
-
-  function onLocalFolderChosen(e) {
-    const files = e?.target?.files
-    if (!files || files.length === 0) return
-    // Derive top-level folder name from webkitRelativePath
-    const rel = files[0].webkitRelativePath || ''
-    const top = rel.split('/')[0] || ''
-    if (top) setCwd(top)
-    // reset input so same selection can be chosen again
-    try { e.target.value = '' } catch {}
-  }
+  function openServerBrowser() { setBrowseOpen(true) }
 
   function submit(e) {
     e?.preventDefault?.()
@@ -75,13 +48,12 @@ export default function NewSessionDialog({ open, onOpenChange, onCreate, creatin
             <label>
               <div className="text-sm text-slate-400 mb-1">Working directory</div>
               <div className="flex items-center gap-2">
-                <input className="flex-1 rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-slate-200 outline-none focus:ring-2 focus:ring-blue-600/50" placeholder="Optional path (absolute or relative on server)" value={cwd} onChange={(e) => setCwd(e.target.value)} />
-                <IconButton variant="soft" onClick={pickLocalFolder} title="Pick local folder" aria-label="Pick local folder">
+                <input className="flex-1 rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-slate-200 outline-none focus:ring-2 focus:ring-blue-600/50" placeholder="Absolute path on this device (or use button)" value={cwd} onChange={(e) => setCwd(e.target.value)} />
+                <IconButton type='button' variant="soft" onClick={openServerBrowser} title="Select folder" aria-label="Select folder">
                   <MagnifyingGlassIcon />
                 </IconButton>
-                <input ref={fileInputRef} type="file" style={{ display: 'none' }} webkitdirectory="true" directory="true" multiple onChange={onLocalFolderChosen} />
               </div>
-              <div className="text-xs text-slate-500 mt-1">Use the folder button to pick locally (name only), or the search to browse server paths.</div>
+              <div className="text-xs text-slate-500 mt-1">Click the folder to browse the full device (server-side) and select an absolute path.</div>
             </label>
             <Flex gap="3">
               <label className="flex-1">
@@ -102,7 +74,7 @@ export default function NewSessionDialog({ open, onOpenChange, onCreate, creatin
           </Flex>
         </form>
       </Dialog.Content>
-      <DirectoryPicker open={browseOpen} onOpenChange={setBrowseOpen} onSelect={(p) => setCwd(p)} />
+      <DirectoryPicker open={browseOpen} onOpenChange={setBrowseOpen} onSelect={(p) => { setCwd(p); setBrowseOpen(false); }} />
     </Dialog.Root>
   )
 }

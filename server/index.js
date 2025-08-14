@@ -29,6 +29,8 @@ function createSession({ name, shell, cols = 80, rows = 24, cwd = process.cwd() 
   const id = uuidv4();
   const spawnShell = shell || getDefaultShell();
   const env = { ...process.env };
+
+  console.log(`[createSession] Attempting to spawn PTY with cwd: ${cwd}`); // <--- Thêm dòng này
   const term = pty.spawn(spawnShell, [], {
     name: 'xterm-color',
     cols,
@@ -52,9 +54,25 @@ app.get('/api/sessions', (_req, res) => {
   res.json(list);
 });
 
-app.post('/api/sessions', (req, res) => {
+app.post('/api/sessions', async (req, res) => {
   try {
-    const { name, shell, cols, rows, cwd } = req.body || {};
+    let { name, shell, cols, rows, cwd } = req.body || {};
+    if (typeof cwd === 'string' && cwd.trim()) {
+      // Expand ~ to home and resolve non-absolute paths from base dir
+      if (cwd.startsWith('~')) cwd = path.join(os.homedir(), cwd.slice(1));
+      cwd = path.resolve(cwd);
+
+      console.log(`Creating session with cwd: ${cwd}`, cwd);
+      // Validate directory exists
+      try {
+        const st = await fs.stat(cwd);
+        if (!st.isDirectory()) return res.status(400).json({ error: 'Working directory is not a directory' });
+      } catch {
+        return res.status(400).json({ error: 'Working directory not found' });
+      }
+    } else {
+      cwd = undefined;
+    }
     const session = createSession({ name, shell, cols, rows, cwd });
     res.status(201).json({ id: session.id, name: session.name, createdAt: session.createdAt });
   } catch (e) {
@@ -145,11 +163,12 @@ server.listen(PORT, () => {
 });
 // Optional, secure file-system browsing for selecting server-side directories
 const FS_BROWSE_ENABLED = process.env.ALLOW_FS_BROWSE === '1';
-const FS_BASE_DIR = path.resolve(process.env.FS_BASE_DIR || process.cwd());
+// Allow full-device browsing by default; override with FS_BASE_DIR if needed
+const FS_BASE_DIR = path.resolve(process.env.FS_BASE_DIR || path.parse(process.cwd()).root);
 
 function isWithinBase(p) {
   const rel = path.relative(FS_BASE_DIR, p);
-  return rel && !rel.startsWith('..') && !path.isAbsolute(rel);
+  return !rel.startsWith('..') && !path.isAbsolute(rel);
 }
 
 app.get('/api/fs', async (req, res) => {
@@ -157,7 +176,7 @@ app.get('/api/fs', async (req, res) => {
   try {
     const q = (req.query.path || '').toString();
     let target = q ? path.resolve(q) : FS_BASE_DIR;
-    if (!isWithinBase(target)) target = FS_BASE_DIR;
+    // Removed: if (!isWithinBase(target)) target = FS_BASE_DIR;
 
     const dirents = await fs.readdir(target, { withFileTypes: true });
     const dirs = dirents.filter(d => d.isDirectory()).map(d => ({
@@ -168,11 +187,21 @@ app.get('/api/fs', async (req, res) => {
 
     let parent = null;
     const parentPath = path.dirname(target);
-    if (isWithinBase(parentPath)) parent = parentPath;
+    // Removed: if (isWithinBase(parentPath)) parent = parentPath;
+    parent = parentPath;
+    
+    // Ensure parent is not the same as target or already at root
+    if (parent === target || parent === path.parse(target).root && target !== path.parse(target).root) {
+        parent = null;
+    }
+    // Set parent to root if current is a direct child of root
+    if (target !== path.parse(target).root && parent === path.parse(target).root) {
+        parent = path.parse(target).root;
+    }
+
 
     res.json({ base: FS_BASE_DIR, path: target, parent, entries: dirs });
   } catch (e) {
     res.status(500).json({ error: e?.message || 'Failed to list directories' });
   }
 });
-
